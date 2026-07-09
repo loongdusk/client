@@ -2,7 +2,7 @@ import { Binder } from './Binder';
 import { Entity } from '../Core/Entity';
 
 export class Window extends Entity {
-    protected binder: Binder = new Binder();
+    protected binder: Binder | null = new Binder();
     protected isWindowDestroyed: boolean = false;
 
     /**

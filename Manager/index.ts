@@ -1,3 +1,3 @@
 export * from "./WindowsManager";
-export * from "../Cocos/Manager/CocosTimerManager";
-export * from "../Cocos/Manager/CocosSceneManager";
+export * from "../Godot/Manager/GodotTimerManager";
+export * from "../Godot/Manager/GodotSceneManager";

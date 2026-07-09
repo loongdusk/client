@@ -11,14 +11,14 @@ export class Binder {
     private childBinders: Map<string, Binder> = new Map();
     private isDestroyed: boolean = false;
     private keyIndex : number = 0;
-    public static handler: BinderHandler = null;
+    public static handler: BinderHandler | null = null;
 
     constructor() {
         // 构造函数
     }
 
     AddWatcher(unwatch: any): number {
-        if (this.isDestroyed) return;
+        if (this.isDestroyed) return 0;
 
         this.keyIndex++;
         this.watchers.set(this.keyIndex, unwatch);
@@ -33,10 +33,10 @@ export class Binder {
      * @param getData 获取数据的函数
      */
     BindText(comp: any, getData: () => string): number {
-        if (this.isDestroyed || !Binder.handler) return;
+        if (this.isDestroyed || !Binder.handler) return 0;
 
         const watcher = watch(getData, (newValue: string, oldValue: string) => {
-            Binder.handler.SetText?.(comp, newValue);
+            Binder.handler?.SetText?.(comp, newValue);
         }, { immediate: true });
 
         return this.AddWatcher(watcher);
@@ -50,10 +50,10 @@ export class Binder {
      */
     BindVisible(comp: any, getData: () => boolean): number {
         
-        if (this.isDestroyed) return;
+        if (this.isDestroyed) return 0;
 
         const watcher = watch(getData, (newValue: boolean, oldValue: boolean) => {
-            Binder.handler.SetVisible?.(comp, newValue);
+            Binder.handler?.SetVisible?.(comp, newValue);
         }, { immediate: true });
 
         return this.AddWatcher(watcher);
@@ -68,7 +68,7 @@ export class Binder {
     BindClick(comp: any, callback: any): void {
         if (this.isDestroyed) return;
 
-        Binder.handler.OnClick?.(comp, callback);
+        Binder.handler?.OnClick?.(comp, callback);
     }
 
     /**
