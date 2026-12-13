@@ -138,8 +138,28 @@ node script/Fundation/FairyGUIGen/ts/generate.mjs UI/UIProject/assets
 
 发布路径由 `UI/UIProject/settings/Publish.json` 指定，默认输出 `Resources/UI/UIDemo.fui`。
 
-Demo 脚本：
+Demo 脚本与场景：
 
 - `script/GameScript/UI/UIDemo.ts`：使用 Binder 完成文本、双向输入、进度条、滑条、控制器、按钮事件和虚拟列表绑定。
-- `script/GameScript/UI/UIDemoScene.ts`：创建 `GRoot` 并显示 Demo。
-- `script/GameScript/UI/UIDemoScene.tscn`：发布 `UIDemo.fui` 后可直接运行的示例场景。
+- `script/GameScript/UI/UIDemoScene.ts`：继承 `GodotFairyScene`，负责创建 `GRoot` 并显示 Demo。
+- `script/GameScript/UI/UIDemoScene.tscn`：完整 Demo 场景，已设置为项目主场景。
+- `script/GameScript/UI/UIDemoCardScene.ts`：单独创建 `Card` 组件的场景脚本。
+- `script/GameScript/UI/UIDemoCardScene.tscn`：单独使用子组件 UI 的示例场景。
+- `script/Fundation/Godot/UI/GodotFairyScene.ts`：可复用的 FairyGUI 场景基类。
+- `script/Fundation/Godot/UI/fgui-globals.ts`：GodotJS 运行时 FairyGUI 全局注册。
+
+`project.godot` 已启用 GodotJS 的 camelCase 绑定。发布 `UIDemo.fui` 后即可直接运行项目。`
+
+## TypeScript 编译
+
+根目录 `tsconfig.json` 已配置：
+
+- `script/**/*.ts` 编译到 `.godot/GodotJS`
+- `typings/` 提供 `godot` 模块类型
+- `gen/godot/**/*.gen.ts` 一并参与编译
+
+```powershell
+tsc -p tsconfig.json
+```
+
+修改 TS 后重新执行该命令，再运行 Godot。

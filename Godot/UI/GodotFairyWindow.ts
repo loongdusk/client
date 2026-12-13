@@ -1,4 +1,4 @@
-import { GComponent, GWindow, GuiObject, UIPackage } from "godot";
+import { GWindow as GodotGWindow, UIPackage } from "godot";
 import { Window } from "../../UI/Window";
 
 export class GodotFairyWindow extends Window {
@@ -8,8 +8,8 @@ export class GodotFairyWindow extends Window {
     constructor() {
         super();
 
-        this.view = UIPackage.createObject(this.GetPackageName(), this.GetComponentName()) as GComponent;
-        this.fairyWindow = GWindow.create();
+        this.view = UIPackage.createObject(this.GetPackageName(), this.GetComponentName()) as unknown as GComponent;
+        this.fairyWindow = GodotGWindow.create() as unknown as GWindow;
         this.fairyWindow.contentPane = this.view;
 
         this.Init();

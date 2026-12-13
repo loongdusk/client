@@ -420,7 +420,7 @@ export function markRaw<T extends object>(value: T): Raw<T> {
  * @param value - The value for which a reactive proxy shall be created.
  */
 export const toReactive = <T extends unknown>(value: T): T =>
-  isObject(value) ? reactive(value) : value
+  isObject(value) ? (reactive(value as object) as T) : value
 
 /**
  * Returns a readonly proxy of the given value (if possible).
@@ -430,4 +430,4 @@ export const toReactive = <T extends unknown>(value: T): T =>
  * @param value - The value for which a readonly proxy shall be created.
  */
 export const toReadonly = <T extends unknown>(value: T): DeepReadonly<T> =>
-  isObject(value) ? readonly(value) : (value as DeepReadonly<T>)
+  isObject(value) ? (readonly(value as object) as unknown as DeepReadonly<T>) : (value as DeepReadonly<T>)

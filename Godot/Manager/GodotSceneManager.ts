@@ -1,4 +1,4 @@
-import { Node, Engine } from 'godot';
+﻿import { Node, Engine } from 'godot';
 import { AbstractSceneManager } from '../../Manager/AbstractSceneManager';
 
 export default class GodotSceneManager extends AbstractSceneManager {
@@ -10,7 +10,7 @@ export default class GodotSceneManager extends AbstractSceneManager {
             return;
         }
 
-        const sceneTree = Engine.get_main_loop() as any;
+        const sceneTree = Engine.getMainLoop() as any;
         if (sceneTree && sceneTree.changeSceneToFile) {
             sceneTree.changeSceneToFile(sceneName);
             this.currentScene = sceneName;
@@ -25,23 +25,24 @@ export default class GodotSceneManager extends AbstractSceneManager {
     }
 
     PreloadScene(sceneName: string, onProgress?: (finish: number, total: number, item: any) => void, onComplete?: (error: Error | null) => void): void {
-        const resourceLoader = Engine.get_main_loop() as any;
+        const resourceLoader = Engine.getMainLoop() as any;
         if (resourceLoader && resourceLoader.load) {
             resourceLoader.load(sceneName, onProgress, onComplete);
         }
     }
 
     AddToScene(node: Node): void {
-        const sceneTree = Engine.get_main_loop() as any;
+        const sceneTree = Engine.getMainLoop() as any;
         if (sceneTree && sceneTree.root) {
-            sceneTree.root.add_child(node);
+            sceneTree.root.addChild(node);
         }
     }
 
     RemoveFromScene(node: Node): void {
-        const parent = node.get_parent();
+        const parent = node.getParent();
         if (parent) {
-            parent.remove_child(node);
+            parent.removeChild(node);
         }
     }
 }
+

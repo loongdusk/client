@@ -1,4 +1,4 @@
-import { GComponent, UIPackage } from "godot";
+import { UIPackage } from "godot";
 import { Binder } from "./Binder";
 
 export interface UIViewClass<T extends UIView = UIView> {
@@ -72,7 +72,7 @@ export class UIView {
     public static CreateView<T extends UIView>(ctor: UIViewClass<T>): T | null {
         UIView.EnsurePackage(ctor.PACKAGE_PATH);
 
-        const view = UIPackage.createObject(ctor.PACKAGE, ctor.RESOURCE) as GComponent | null;
+        const view = UIPackage.createObject(ctor.PACKAGE, ctor.RESOURCE) as unknown as GComponent | null;
         if (!view) return null;
 
         return UIView.WrapView(ctor, view);

@@ -1,4 +1,5 @@
-import { Node, Engine, GRoot } from 'godot';
+import { Node, Engine } from 'godot';
+import "../UI/fgui-globals";
 import { App } from '../../App/App';
 
 export class GodotFairyGUIComponent extends Node {
@@ -12,7 +13,7 @@ export class GodotFairyGUIComponent extends Node {
     }
 
     OnAfterSceneLaunch(): void {
-        const sceneTree = Engine.get_main_loop() as any;
+        const sceneTree = Engine.getMainLoop() as any;
         if (sceneTree) {
             GRoot.create(sceneTree);
         }

@@ -1,3 +1,4 @@
+import "./fgui-globals";
 import { Callable } from "godot";
 import { BinderHandler } from "../../UI/Binder";
 import { UIEvent } from "../../UI/UIEvents";

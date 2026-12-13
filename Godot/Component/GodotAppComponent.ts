@@ -10,13 +10,13 @@ export abstract class GodotAppComponent extends Node {
     CreatePersistRootNode(): void {
         const appNode = new Node('App');
 
-        const sceneTree = Engine.get_main_loop() as any;
+        const sceneTree = Engine.getMainLoop() as any;
         if (sceneTree && sceneTree.root) {
             sceneTree.root.addChild(appNode);
         }
 
         const component = new GodotFairyGUIComponent();
-        appNode.add_child(component);
+        appNode.addChild(component);
     }
 
     abstract OnAppLoad(): void;
@@ -27,7 +27,7 @@ export abstract class GodotAppComponent extends Node {
 
     _ready(): void {
         if (GodotAppComponent.inited) {
-            this.queue_free();
+            this.queueFree();
             return;
         }
 

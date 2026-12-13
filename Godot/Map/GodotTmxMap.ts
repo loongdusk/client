@@ -1,4 +1,4 @@
-import { Node, TileMap, TileMapLayer, Vector2i, Vector2 } from 'godot';
+﻿import { Node, TileMap, TileMapLayer, Vector2I, Vector2 } from 'godot';
 
 export default class GodotTmxMap {
     private tileMap: TileMap | null = null;
@@ -17,7 +17,7 @@ export default class GodotTmxMap {
 
     GetLayer(name: string): TileMapLayer | null {
         if (!this.tileMap) return null;
-        const layers = this.tileMap.get_children();
+        const layers = this.tileMap.getChildren();
         for (const child of layers) {
             if ((child as any).name === name && child instanceof TileMapLayer) {
                 return child as TileMapLayer;
@@ -29,7 +29,7 @@ export default class GodotTmxMap {
     GetTileGID(layerName: string, x: number, y: number): number {
         const layer = this.GetLayer(layerName);
         if (!layer) return 0;
-        const cell = layer.get_cell_source_id(new Vector2i(x, y));
+        const cell = layer.getCellSourceId(new Vector2I(x, y));
         if (cell < 0) return 0;
         return cell;
     }
@@ -37,13 +37,13 @@ export default class GodotTmxMap {
     SetTileGID(layerName: string, x: number, y: number, gid: number): boolean {
         const layer = this.GetLayer(layerName);
         if (!layer) return false;
-        layer.set_cell(new Vector2i(x, y), gid);
+        layer.setCell(new Vector2I(x, y), gid);
         return true;
     }
 
     GetPropertiesForGID(gid: number): any | null {
         if (!this.tileMap) return null;
-        const tileSet = this.tileMap.tile_set;
+        const tileSet = this.tileMap.tileSet;
         if (!tileSet) return null;
         return null;
     }
@@ -55,14 +55,14 @@ export default class GodotTmxMap {
 
     WorldToTile(worldPos: Vector2): Vector2 | null {
         if (!this.tileMap) return null;
-        const localPos = this.tileMap.to_local(worldPos);
-        const mapPos = this.tileMap.local_to_map(localPos);
+        const localPos = this.tileMap.toLocal(worldPos);
+        const mapPos = this.tileMap.localToMap(localPos);
         return new Vector2(mapPos.x, mapPos.y);
     }
 
     TileToWorld(tx: number, ty: number): Vector2 | null {
         if (!this.tileMap) return null;
-        const mapPos = this.tileMap.map_to_local(new Vector2i(tx, ty));
+        const mapPos = this.tileMap.mapToLocal(new Vector2I(tx, ty));
         return new Vector2(mapPos.x, mapPos.y);
     }
 
@@ -70,3 +70,5 @@ export default class GodotTmxMap {
         this.tileMap = null;
     }
 }
+
+
