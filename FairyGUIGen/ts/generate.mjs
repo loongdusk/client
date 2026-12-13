@@ -55,8 +55,8 @@ Options:
   --help             Show this help
 
 Examples:
-  node script/Fundation/FairyGUIGen/ts/generate.mjs UIProject/assets
-  node script/Fundation/FairyGUIGen/ts/generate.mjs UIProject/assets/VirtualList --out script/GenUI
+  node script/Fundation/FairyGUIGen/ts/generate.mjs UI/UIProject/assets
+  node script/Fundation/FairyGUIGen/ts/generate.mjs UI/UIProject/assets/VirtualList --out script/GenUI
 `);
 }
 
@@ -433,9 +433,11 @@ function extensionType(extension) {
         case "ProgressBar":
             return "GProgressBar";
         case "Slider":
-            return "GComponent";
+            return "GSlider";
         case "ComboBox":
-            return "GComponent";
+            return "GComboBox";
+        case "ScrollBar":
+            return "GScrollBar";
         default:
             return "GComponent";
     }

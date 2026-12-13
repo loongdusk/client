@@ -119,3 +119,27 @@ ui.GetBinder().BindList(ui.mailList, {
 子对象名与 FairyGUI 内置属性冲突时（如 `title`、`icon`），生成器会加 `_` 前缀，例如 `_title`、`_icon`。
 
 > 生成器读取 FairyGUI 编辑器 XML 工程（`package.xml` + 组件 XML），不直接解析 `.fui` 二进制文件。
+
+## Demo
+
+`UI/UIProject` 是一个可直接用 FairyGUI 编辑器打开的示例工程，包名为 `UIDemo`，包含：
+
+- `Button` / `Toggle`
+- `ProgressBar` / `Slider`
+- `List` + 虚拟列表示例项 `MailItem`
+- 嵌套组件 `Card`
+- 文本、文本输入、控制器和过渡动画
+
+发布后运行生成器：
+
+```powershell
+node script/Fundation/FairyGUIGen/ts/generate.mjs UI/UIProject/assets
+```
+
+发布路径由 `UI/UIProject/settings/Publish.json` 指定，默认输出 `Resources/UI/UIDemo.fui`。
+
+Demo 脚本：
+
+- `script/GameScript/UI/UIDemo.ts`：使用 Binder 完成文本、双向输入、进度条、滑条、控制器、按钮事件和虚拟列表绑定。
+- `script/GameScript/UI/UIDemoScene.ts`：创建 `GRoot` 并显示 Demo。
+- `script/GameScript/UI/UIDemoScene.tscn`：发布 `UIDemo.fui` 后可直接运行的示例场景。
