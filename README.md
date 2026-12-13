@@ -2,12 +2,12 @@
 
 ## 目录
 
-- `Binder.ts`：基于 Vue 响应式系统的 MVVM 绑定器。
-- `UIView.ts`：生成的 UI 类运行时基类，负责 `Create` / `Wrap`。
-- `UIEvents.ts`：FairyGUI 事件常量。
-- `fairygui.d.ts`：FairyGUI for Godot TypeScript 声明。
-- `../Godot/UI/GodotFairyBinderHandler.ts`：Godot 端 Binder 处理器。
-- `../FairyGUIGen/ts/generate.mjs`：FairyGUI XML 项目导出 TypeScript UI 接口文件的生成器。
+- `UI/Binder.ts`：基于 Vue 响应式系统的 MVVM 绑定器。
+- `UI/UIView.ts`：生成的 UI 类运行时基类，负责 `Create` / `Wrap`。
+- `UI/UIEvents.ts`：FairyGUI 事件常量。
+- `UI/fairygui.d.ts`：FairyGUI for Godot TypeScript 声明。
+- `Godot/UI/GodotFairyBinderHandler.ts`：Godot 端 Binder 处理器。
+- `FairyGUIGen/ts/generate.mjs`：FairyGUI XML 项目导出 TypeScript UI 接口文件的生成器。
 
 `Binder.handler` 已经在 `GodotAppComponent` 初始化时设置为 `GodotFairyBinderHandler`。
 
