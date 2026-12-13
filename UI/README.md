@@ -1,84 +1,121 @@
-# UI Binder System
+# UI Binder / FairyGUI MVVM
 
-## 简介
+## 目录
 
-这是一个为Cocos Creator和FairyGUI设计的数据绑定系统，灵感来源于Vue的响应式系统。该系统包含以下核心组件：
+- `Binder.ts`：基于 Vue 响应式系统的 MVVM 绑定器。
+- `UIView.ts`：生成的 UI 类运行时基类，负责 `Create` / `Wrap`。
+- `UIEvents.ts`：FairyGUI 事件常量。
+- `fairygui.d.ts`：FairyGUI for Godot TypeScript 声明。
+- `../Godot/UI/GodotFairyBinderHandler.ts`：Godot 端 Binder 处理器。
+- `../FairyGUIGen/ts/generate.mjs`：FairyGUI XML 项目导出 TypeScript UI 接口文件的生成器。
 
-1. **Binder类** - 负责管理数据绑定和更新
-2. **Window类** - 继承自Cocos Creator的Component，包含一个Binder实例
-3. **ChildBinder** - 子Binder，可以通过Binder创建，用于管理窗口的局部区域
+`Binder.handler` 已经在 `GodotAppComponent` 初始化时设置为 `GodotFairyBinderHandler`。
 
-## 核心功能
+## Binder
 
-### Binder类
+### 常用绑定
 
-- `BindText()` - 绑定文本组件
-- `BindVisible()` - 绑定组件可见性
-- `BindClick()` - 绑定点击事件
-- `BindComponent()` - 创建子Binder
-- `Update()` - 更新所有绑定
-- `Unwatch()` - 取消所有绑定
-- `Destroy()` - 销毁Binder
+```ts
+const binder = window.GetBinder();
 
-### Window类
-
-- 继承自Cocos Creator的Component
-- 自动管理Binder的生命周期
-- 提供与Binder相同的绑定方法
-- 在窗口销毁时自动销毁Binder
-
-## 使用示例
-
-```typescript
-import { _decorator, Component } from 'cc';
-import { Window } from './Window';
-
-const { ccclass, property } = _decorator;
-
-@ccclass('MyWindow')
-export class MyWindow extends Window {
-    private score: number = 0;
-    private isVisible: boolean = true;
-    
-    // FairyGUI组件示例
-    private scoreText: any; // FairyGUI的文本组件
-    private button: any;    // FairyGUI的按钮组件
-
-    protected onLoad(): void {
-        super.onLoad();
-        
-        // 初始化FairyGUI组件
-        // this.scoreText = this.uiComponent.getChild("scoreText");
-        // this.button = this.uiComponent.getChild("button");
-        
-        // 绑定文本
-        this.BindText("score", () => this.scoreText, () => `Score: ${this.score}`);
-        
-        // 绑定可见性
-        this.BindVisible("button", () => this.button, () => this.isVisible);
-        
-        // 绑定点击事件
-        this.BindClick("buttonClick", () => this.button, () => {
-            this.score += 10;
-        });
-    }
-    
-    // 创建子Binder示例
-    private CreateChildSection(): void {
-        if (this.GetBinder()) {
-            const childBinder = this.BindComponent("childSection");
-            if (childBinder) {
-                // 在子Binder中进行绑定操作
-                // childBinder.binder.BindText(...);
-            }
-        }
-    }
-}
+binder.BindText(textField, () => `分数：${score.value}`);
+binder.BindVisible(button, () => isVisible.value);
+binder.BindEnabled(button, () => canClick.value);
+binder.BindClick(button, () => {
+    score.value += 10;
+});
 ```
 
-## 注意事项
+### 双向文本输入
 
-1. 确保在窗口销毁时自动清理所有绑定
-2. 子Binder会在父Binder销毁时自动销毁
-3. 所有绑定方法都会检查Binder是否已被销毁
-4. 可以根据实际使用的UI框架（Cocos Creator或FairyGUI）调整组件访问方式
+```ts
+binder.BindTextInput(input, () => name.value, (value) => {
+    name.value = value;
+});
+```
+
+### 进度条 / 滑条 / 控制器
+
+```ts
+binder.BindProgress(bar, () => hp.value, () => 0, () => maxHp.value);
+binder.BindSlider(slider, () => volume.value);
+binder.BindController(controller, () => page.value);
+```
+
+### 通用属性与事件
+
+```ts
+binder.BindPropertyValue(loader, "url", () => iconUrl.value);
+binder.BindEvent(button, UIEvent.RIGHTCLICK, () => {
+    // 右键
+});
+```
+
+## 列表与虚拟列表
+
+列表项使用独立的子 Binder，列表被回收或刷新时会自动清理旧绑定。
+
+```ts
+binder.BindVirtualList(list, {
+    data: () => mails.value,
+    itemResource: (index, mail) => mail.fromMe ? "ui://Emoji/chatRight" : "ui://Emoji/chatLeft",
+    itemClass: UI_Main.ITEMS.mailList,
+    render: (index, item, itemBinder, mail) => {
+        item.ctrl_IsRead.selectedIndex = index % 2;
+        itemBinder.BindText(item._title, () => mail.title);
+    },
+    onClickItem: (index, mail, item) => {
+        console.log(index, mail.title);
+    },
+});
+```
+
+- `BindList`：普通列表。
+- `BindVirtualList`：虚拟列表。
+- `BindLoopList`：循环虚拟列表。
+- `version`：当数据内容变化但长度不变时，主动触发列表刷新。
+- `scrollToBottom`：返回 `true` 时刷新后自动滚动到底部。
+- 虚拟列表滚动结束后会自动清理不可见项的 Binder。
+
+## FairyGUI 导出 TypeScript UI 接口
+
+```powershell
+node script/Fundation/FairyGUIGen/ts/generate.mjs <FairyGUI项目>/assets
+```
+
+默认输出到 `script/GenUI`，可用 `--out` / `--pkg-root` 调整。
+
+每个组件生成一个 TS 文件，包含：
+
+- `Create()`：加载包并创建实例。
+- `Wrap(comp)`：包装已有子组件。
+- 子对象字段：直接通过 `ui.xxx` 访问。
+- 控制器字段：`ctrl_xxx`。
+- 过渡字段：`trans_xxx`。
+- 列表项类：`UI_XXX.ITEMS.xxx`。
+- 子组件如果也有自己的 UI 文件，会自动使用对应类的 `Wrap()` 递归处理。
+
+生成后：
+
+```ts
+import { UI_VirtualList_Main } from "./GenUI/VirtualList/Main";
+
+const ui = UI_VirtualList_Main.Create();
+
+ui?.n6.setTitle("按钮");          // 子组件及其原生方法
+ui?.n6._title.setText("文本");    // 子组件自己的子对象
+
+ui.GetBinder().BindList(ui.mailList, {
+    data: () => mails.value,
+    virtual: true,
+    itemClass: UI_VirtualList_Main.ITEMS.mailList,
+    render: (index, item, binder, mail) => {
+        item.ctrl_IsRead.selectedIndex = index % 2;
+        binder.BindText(item._title, () => mail.title);
+    },
+});
+```
+
+子对象名与 FairyGUI 内置属性冲突时（如 `title`、`icon`），生成器会加 `_` 前缀，例如 `_title`、`_icon`。
+
+> 生成器读取 FairyGUI 编辑器 XML 工程（`package.xml` + 组件 XML），不直接解析 `.fui` 二进制文件。
